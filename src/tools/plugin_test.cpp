@@ -461,6 +461,9 @@ int main() {
           "num_params counts the implicit input layer (AE count check)");
     check(g_paramDefs.size() == 2 && g_paramDefs[0].param_type == PF_Param_BUTTON,
           "parameter 1 is the ChromaForge button");
+    check(g_paramDefs.size() == 2 && g_paramDefs[0].u.button_d.u.namesptr &&
+          std::strcmp(g_paramDefs[0].u.button_d.u.namesptr, "ChromaForge \xF6" "ffnen") == 0,
+          "button label uses the Windows encoding for o-umlaut");
     check(g_paramDefs.size() == 2 && (g_paramDefs[0].flags & PF_ParamFlag_SUPERVISE) != 0,
           "the button is supervised (USER_CHANGED_PARAM is delivered)");
     check(g_paramDefs.size() == 2 && g_paramDefs[1].param_type == PF_Param_ARBITRARY_DATA,

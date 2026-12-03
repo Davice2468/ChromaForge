@@ -20,10 +20,10 @@
 #pragma once
 
 #define CF_VERSION_MAJOR 1
-#define CF_VERSION_MINOR 0
+#define CF_VERSION_MINOR 1
 #define CF_VERSION_BUG 0
 #define CF_VERSION_STAGE 3 /* PF_Stage_RELEASE */
 #define CF_VERSION_BUILD 1
 
-/* PF_VERSION(1, 0, 0, PF_Stage_RELEASE, 1) */
-#define CF_PF_VERSION 525825
+/* PF_VERSION(1, 1, 0, PF_Stage_RELEASE, 1) */
+#define CF_PF_VERSION 558593

@@ -212,7 +212,7 @@ PF_Err ParamsSetup(PF_InData* in_data, PF_OutData* out_data, PF_ParamDef* params
     PF_ParamDef def;
 
     AEFX_CLR_STRUCT(def);
-    PF_ADD_BUTTON("ChromaForge", "ChromaForge \xC3\xB6" "ffnen", PF_PUI_NONE,
+    PF_ADD_BUTTON("ChromaForge", "ChromaForge \xF6" "ffnen", PF_PUI_NONE,
                   PF_ParamFlag_SUPERVISE, CF_BTN_PARAM);
 
     AEFX_CLR_STRUCT(def);
