@@ -27,7 +27,7 @@
 #define CF_MAJOR_VERSION CF_VERSION_MAJOR
 #define CF_MINOR_VERSION CF_VERSION_MINOR
 #define CF_BUG_VERSION CF_VERSION_BUG
-#define CF_STAGE_VERSION PF_Stage_DEVELOP
+#define CF_STAGE_VERSION PF_Stage_RELEASE
 #define CF_BUILD_VERSION CF_VERSION_BUILD
 
 // Keeps the PiPL literal (which PiPLtool must be able to parse) and the

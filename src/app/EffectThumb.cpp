@@ -534,9 +534,12 @@ void paintArt(HDC dc, int w, int h, const std::string& id, const ParamSet& p, in
         darkBg(dc, w, h);
         disc(dc, int(w * 0.36f), int(h * 0.30f), tmax(2, h / 15), RGB(255, 248, 232));
     } else if (id == "lightflex") {
-        fill(dc, w, h, RGB(62, 66, 74));
-        glow(dc, int(w * 0.5f), int(h * 0.18f), int(h * 0.8f), RGB(210, 224, 244),
-             RGB(62, 66, 74), 0.4f);
+        const COLORREF color = C("color", {1, 1, 1, 1});
+        fill(dc, w, h, color);
+        const float brightness = 0.2126f * GetRValue(color) +
+                                 0.7152f * GetGValue(color) +
+                                 0.0722f * GetBValue(color);
+        glyph(dc, w, h, L"L", brightness > 145.0f ? kInkDim : kInk);
     } else if (id == "atmospheric_haze") {
         vgrad(dc, w, h, RGB(152, 164, 178), RGB(30, 34, 40));
         box(dc, 0, int(h * 0.62f), w, h, mix(RGB(30, 34, 40), C("color", {0.65f, 0.72f, 0.8f, 1}), 0.35f));
