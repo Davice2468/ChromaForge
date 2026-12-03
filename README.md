@@ -4,7 +4,7 @@ A free Adobe After Effects plugin for building color grades and optical looks. C
 
 ## Download
 
-Download the latest Windows plugin and seven LUT presets from [Releases](../../releases/latest). The ZIP contains `ChromaForge.aex` and the `ChromaForge/Presets` folder.
+[Download the latest Windows plugin and seven LUT presets](https://github.com/Davice2468/ChromaForge/releases/latest/download/ChromaForge-AE-Windows.zip), or browse the [release notes](https://github.com/Davice2468/ChromaForge/releases/latest). The ZIP contains `ChromaForge.aex` and the `ChromaForge/Presets` folder.
 
 ## Installation
 
