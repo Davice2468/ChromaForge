@@ -15,6 +15,14 @@ void registerFilmEffects(EffectRegistry& r);
 
 namespace fx {
 
+// LightFlex uses the wheel's HSL saturation as the saturation of emitted
+// light, while retaining the selected color's peak brightness.
+inline Vec3 lightFlexColor(const Vec3& color) {
+    const Vec3 hsl = rgbToHsl(color);
+    const float peak = std::max(color.r, std::max(color.g, color.b));
+    return hsvToRgb({hsl.r, hsl.g, peak});
+}
+
 inline Vec3 applySaturation(const Vec3& c, float amount) {
     float l = c.luminance();
     return {l + (c.r - l) * amount, l + (c.g - l) * amount, l + (c.b - l) * amount};

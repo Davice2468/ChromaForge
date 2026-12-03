@@ -1,4 +1,4 @@
-# ChromaForge 1.1 for After Effects
+# ChromaForge 1.1.1 for After Effects
 
 A free Adobe After Effects plugin for building color grades and optical looks. ChromaForge offers a single editor for combining effects, adjusting their parameters, and previewing your look. It is an independent, free alternative to Magic Bullet Looks.
 

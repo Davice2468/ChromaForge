@@ -649,13 +649,14 @@ void applyLightFlex(Image& img, const ParamSet& p, const RenderContext&) {
     const float amount=p.f("intensity",0.0f);
     if(amount<=0.0f) return;
     const Vec4 color=p.color("color",{1,1,1,1});
+    const Vec3 lightColor=fx::lightFlexColor(color.rgb());
     const float focus=p.f("shadowFocus",0.0f);
     const float compensation=std::exp2(p.f("exposureCompensation",0.0f));
     img.forEach([&](Vec4& c,int,int) {
         if(c.a<=0.0f) return;
         const float shadow=1.0f-smoothstepf(0.0f,1.0f,c.luminance());
         const float w=amount*0.25f*lerpf(1.0f,shadow,focus);
-        const Vec3 out=(c.rgb()+Vec3(color.r,color.g,color.b)*w)*compensation;
+        const Vec3 out=(c.rgb()+lightColor*w)*compensation;
         c.r=out.r; c.g=out.g; c.b=out.b;
     });
 }

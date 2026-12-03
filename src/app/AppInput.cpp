@@ -602,6 +602,9 @@ void App::dragParamTo(int x, int y) {
             } else if (wheelRing_ == 2) {
                 // Saturation ring (top half): only the saturation changes.
                 sat = spanT(false);
+                // At pure white or black HSL cannot represent a hue or saturation.
+                if (inst->defId == "cf.lightflex" && pd.id == "color" && sat > 0.0f)
+                    level = clampf(level, 0.08f, 0.92f);
             } else {
                 // Wheel: new hue and saturation, brightness stays where it is.
                 sat = clampf(dist / wheelR, 0.0f, 1.0f);

@@ -534,7 +534,9 @@ void paintArt(HDC dc, int w, int h, const std::string& id, const ParamSet& p, in
         darkBg(dc, w, h);
         disc(dc, int(w * 0.36f), int(h * 0.30f), tmax(2, h / 15), RGB(255, 248, 232));
     } else if (id == "lightflex") {
-        const COLORREF color = C("color", {1, 1, 1, 1});
+        const Vec4 selected = p.color("color", {1, 1, 1, 1});
+        const Vec3 light = fx::lightFlexColor(selected.rgb());
+        const COLORREF color = rgbOf(Vec4(light, 1.0f));
         fill(dc, w, h, color);
         const float brightness = 0.2126f * GetRValue(color) +
                                  0.7152f * GetGValue(color) +

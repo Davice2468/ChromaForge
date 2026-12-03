@@ -379,6 +379,24 @@ int main() {
     Chain light; light.effects.push_back(registry().makeInstance("cf.lightflex"));
     light.effects[0].params["intensity"].f=0.5f; colorEngine.render(lit,light,colorCtx);
     check(lit.get(0,0).r>0.05f && std::fabs(lit.get(0,0).a-0.5f)<0.001f, "LightFlex adds light while preserving alpha");
+    Image dimTint(1,1,PixelFormat::F32), strongTint(1,1,PixelFormat::F32);
+    dimTint.set(0,0,{0.0f,0.0f,0.0f,1.0f}); strongTint.set(0,0,{0.0f,0.0f,0.0f,1.0f});
+    Vec3 pale = hslToRgb({0.0f,0.1f,0.92f});
+    light.effects[0].params["color"].color=Vec4(pale,1.0f);
+    colorEngine.render(dimTint,light,colorCtx);
+    Vec3 vivid = hslToRgb({0.0f,1.0f,0.92f});
+    light.effects[0].params["color"].color=Vec4(vivid,1.0f);
+    colorEngine.render(strongTint,light,colorCtx);
+    check(dimTint.get(0,0).g > dimTint.get(0,0).r * 0.85f &&
+          strongTint.get(0,0).g < strongTint.get(0,0).r * 0.05f &&
+          strongTint.get(0,0).r > 0.1f,
+          "LightFlex honors wheel saturation even at high brightness");
+    Image uncolored(1,1,PixelFormat::F32); uncolored.set(0,0,{0.05f,0.05f,0.05f,1.0f});
+    light.effects[0].params["color"].color={1,1,1,1};
+    colorEngine.render(uncolored,light,colorCtx);
+    check(std::fabs(uncolored.get(0,0).r-uncolored.get(0,0).g)<1e-6f &&
+          std::fabs(uncolored.get(0,0).g-uncolored.get(0,0).b)<1e-6f,
+          "LightFlex white remains neutral");
     Image diff(33,33,PixelFormat::F32); diff.clear(0.0f,0.0f,0.0f,1.0f); diff.set(16,16,{1,1,1,1});
     Chain diffusion; diffusion.effects.push_back(registry().makeInstance("cf.diffusion"));
     diffusion.effects[0].params["intensity"].f=1.0f;
