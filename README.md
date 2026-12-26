@@ -1,16 +1,18 @@
-# Sora Plugins — ChromaForge 1.2 for After Effects
+# Sora Plugins for After Effects
 
-A free Adobe After Effects plugin for building color grades and optical looks. ChromaForge offers a single editor for combining effects, adjusting their parameters, and previewing your look. It is an independent, free alternative to Magic Bullet Looks.
+Sora Plugins is a free Windows plug-in suite for Adobe After Effects. It includes **ChromaForge 1.2**, a color grading and optical effects plug-in with a single editor for combining effects, adjusting parameters, and previewing your look.
 
 ## Download
 
-[Download the latest Windows plugin and seven LUT presets](https://github.com/Davice2468/ChromaForge/releases/latest/download/ChromaForge-AE-Windows.zip), or browse the [release notes](https://github.com/Davice2468/ChromaForge/releases/latest). The ZIP contains `ChromaForge.aex` and the `ChromaForge/Presets` folder.
+[Download Sora Plugins for Windows](https://github.com/Davice2468/ChromaForge/releases/latest/download/Sora-Plugins-AE-Windows.zip) or browse the [release notes](https://github.com/Davice2468/ChromaForge/releases/latest). The ZIP includes the suite installer, ChromaForge, and seven LUT presets.
 
 ## Installation
 
 1. Close After Effects and extract the complete ZIP.
 2. Run **SoraPlugins.exe** and accept the installation. Windows asks for administrator permission to copy the plug-in into Adobe's Common Plug-ins folder.
-3. Start After Effects and apply **ChromaForge** to a layer or adjustment layer. Open its editor from Effect Controls.
+3. Start After Effects and choose **Effect → Sora Plugins → ChromaForge**. Open its editor from Effect Controls.
+
+The installer places ChromaForge in `MediaCore/Sora Plugins/ChromaForge`. It backs up the old standalone copy in MediaCore and keeps its LUT paths available for existing projects.
 
 Sora Plugins is the suite companion. It starts with Windows and checks for ChromaForge updates when After Effects starts. If an update is available, a dialog lets you install it or wait; the reminder returns on the next After Effects launch. Updates are installed after all After Effects instances close. A manual check is available from the Sora Plugins Start menu shortcut. Existing LUT presets are preserved.
 
@@ -42,11 +44,12 @@ Windows x64, Git Bash, Python 3, LLVM-MinGW and the Adobe After Effects SDK are 
 ```bash
 bash tools/build_aex.sh
 bash tools/build_sora.sh
+powershell -NoProfile -File tools/package_suite.ps1
 bash tools/build_plugin_test.sh
 ./build/cf_plugin_test.exe
 ```
 
-The plugin is written to `dist/ChromaForge.aex`. The source is available in this repository and through GitHub's automatically generated source archives.
+The suite ZIP and the standalone AEX update asset are written to `dist/`.
 
 ## Notes
 

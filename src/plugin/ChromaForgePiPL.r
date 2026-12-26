@@ -18,7 +18,7 @@ resource 'PiPL' (16000) {
 		},
 		/* [3] */
 		Category {
-			"ChromaForge"
+			"Sora Plugins"
 		},
 #ifdef AE_OS_WIN
 	#ifdef AE_PROC_INTELx64

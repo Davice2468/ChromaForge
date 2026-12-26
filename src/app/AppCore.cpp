@@ -853,7 +853,11 @@ static std::string utf8Path(const std::wstring& path) {
 }
 std::wstring App::sharedLutFolder() const {
     wchar_t root[MAX_PATH]{}; DWORD n=GetEnvironmentVariableW(L"ProgramFiles",root,MAX_PATH);
-    return (n>0 && n<MAX_PATH) ? std::wstring(root)+L"\\Adobe\\Common\\Plug-ins\\7.0\\MediaCore\\ChromaForge\\Presets" : std::wstring();
+    if(n==0 || n>=MAX_PATH) return {};
+    const std::wstring mediaCore=std::wstring(root)+L"\\Adobe\\Common\\Plug-ins\\7.0\\MediaCore";
+    const std::wstring presets=mediaCore+L"\\Sora Plugins\\ChromaForge\\Presets";
+    std::error_code ec;
+    return std::filesystem::is_directory(presets,ec) ? presets : mediaCore+L"\\ChromaForge\\Presets";
 }
 std::wstring App::userLutFolder() const {
     wchar_t root[MAX_PATH]{}; DWORD n=GetEnvironmentVariableW(L"APPDATA",root,MAX_PATH);

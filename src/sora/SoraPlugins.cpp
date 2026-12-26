@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cwchar>
+#include <filesystem>
 #include <set>
 #include <string>
 #include <vector>
@@ -25,6 +26,7 @@ constexpr wchar_t kRunKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Ru
 
 wstring localRoot() { wchar_t p[MAX_PATH]{}; DWORD n=GetEnvironmentVariableW(L"LOCALAPPDATA",p,MAX_PATH); return n && n<MAX_PATH ? wstring(p)+L"\\Sora Plugins" : L""; }
 wstring mediaRoot() { wchar_t p[MAX_PATH]{}; DWORD n=GetEnvironmentVariableW(L"ProgramFiles",p,MAX_PATH); return n && n<MAX_PATH ? wstring(p)+L"\\Adobe\\Common\\Plug-ins\\7.0\\MediaCore" : L""; }
+wstring componentRoot() { return mediaRoot()+L"\\Sora Plugins\\ChromaForge"; }
 wstring selfPath() { wchar_t p[32768]{}; DWORD n=GetModuleFileNameW(nullptr,p,32768); return n && n<32768 ? wstring(p,n) : L""; }
 wstring parentOf(const wstring& p) { auto n=p.find_last_of(L"\\/"); return n==wstring::npos?L"":p.substr(0,n); }
 wstring quote(const wstring& s) { return L"\""+s+L"\""; }
@@ -40,7 +42,7 @@ bool parseVersion(const std::string& s, Version& v) {
 }
 bool newer(const Version& a,const Version& b) { return a.a!=b.a?a.a>b.a:a.b!=b.b?a.b>b.b:a.c>b.c; }
 Version installedVersion() {
-    Version v{}; wstring p=mediaRoot()+L"\\ChromaForge.aex"; DWORD dummy=0, size=GetFileVersionInfoSizeW(p.c_str(),&dummy); if(!size) return v;
+    Version v{}; wstring p=componentRoot()+L"\\ChromaForge.aex"; DWORD dummy=0, size=GetFileVersionInfoSizeW(p.c_str(),&dummy); if(!size) return v;
     std::vector<char> data(size); if(!GetFileVersionInfoW(p.c_str(),0,size,data.data())) return v;
     VS_FIXEDFILEINFO* info=nullptr; UINT n=0; if(!VerQueryValueW(data.data(),L"\\",reinterpret_cast<void**>(&info),&n) || n<sizeof(*info)) return v;
     v.a=HIWORD(info->dwFileVersionMS); v.b=LOWORD(info->dwFileVersionMS); v.c=HIWORD(info->dwFileVersionLS); return v;
@@ -123,7 +125,7 @@ int applyUpdate(const wstring& digest) {
     }
     std::vector<unsigned char> data; if(!readFile(localRoot()+L"\\ChromaForge-update.aex",data)||widen(hashBytes(data))!=digest){note(L"The update failed its integrity check.",MB_ICONERROR);return 1;}
     while(!afterEffects().empty())Sleep(1000);
-    wstring target=mediaRoot()+L"\\ChromaForge.aex", temp=mediaRoot()+L"\\ChromaForge.aex.sora-new";
+    wstring target=componentRoot()+L"\\ChromaForge.aex", temp=target+L".sora-new";
     if(!writeFile(temp,data) || !MoveFileExW(temp.c_str(),target.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)){DeleteFileW(temp.c_str());note(L"The update could not be installed. Please close After Effects and try again.",MB_ICONERROR);return 1;}
     note(L"ChromaForge was updated. You can reopen After Effects."); return 0;
 }
@@ -135,11 +137,39 @@ void watch() {
     std::set<DWORD> seen; for(;;){auto now=afterEffects(); for(DWORD pid:newProcesses(seen,now)) { (void)pid; start(L"--check"); } seen=now; Sleep(2000);}
 }
 int installAdmin(const wstring& source) {
-    wstring root=mediaRoot(); if(root.empty()||!afterEffects().empty())return 1;
-    if(!CopyFileW((source+L"\\ChromaForge.aex").c_str(),(root+L"\\ChromaForge.aex").c_str(),FALSE))return 1;
-    wstring c=root+L"\\ChromaForge", dst=c+L"\\Presets"; CreateDirectoryW(c.c_str(),nullptr);CreateDirectoryW(dst.c_str(),nullptr);
-    WIN32_FIND_DATAW f{};HANDLE h=FindFirstFileW((source+L"\\ChromaForge\\Presets\\*.cube").c_str(),&f);
-    if(h!=INVALID_HANDLE_VALUE){do{if(!(f.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY))CopyFileW((source+L"\\ChromaForge\\Presets\\"+f.cFileName).c_str(),(dst+L"\\"+f.cFileName).c_str(),TRUE);}while(FindNextFileW(h,&f));FindClose(h);} return 0;
+    namespace fs = std::filesystem;
+    if(mediaRoot().empty() || !afterEffects().empty()) return 1;
+    const fs::path package = fs::path(source) / L"Sora Plugins" / L"ChromaForge";
+    const fs::path destination = componentRoot();
+    const fs::path legacy = fs::path(mediaRoot()) / L"ChromaForge.aex";
+    const fs::path backup = legacy.wstring() + L".standalone-backup";
+    const fs::path target = destination / L"ChromaForge.aex";
+    const fs::path staged = target.wstring() + L".sora-new";
+    const fs::path presets = destination / L"Presets";
+    const fs::path legacyPresets = legacy.parent_path() / L"ChromaForge" / L"Presets";
+    std::error_code error;
+    fs::create_directories(presets, error);
+    if(error) return 1;
+    for(const auto& folder : {legacyPresets, package / L"Presets"}) {
+        const bool present = fs::exists(folder, error);
+        if(error) return 1;
+        if(present) {
+            fs::copy(folder, presets, fs::copy_options::recursive | fs::copy_options::skip_existing, error);
+            if(error) return 1;
+        }
+    }
+    if(!CopyFileW((package / L"ChromaForge.aex").c_str(), staged.c_str(), FALSE)) return 1;
+    const bool hadStandalone = fs::exists(legacy, error);
+    if(error || (hadStandalone && !MoveFileExW(legacy.c_str(), backup.c_str(), MOVEFILE_WRITE_THROUGH))) {
+        DeleteFileW(staged.c_str());
+        return 1;
+    }
+    if(!MoveFileExW(staged.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+        if(hadStandalone) MoveFileExW(backup.c_str(), legacy.c_str(), MOVEFILE_WRITE_THROUGH);
+        DeleteFileW(staged.c_str());
+        return 1;
+    }
+    return 0;
 }
 void createStartMenuShortcut(const wstring& target) {
     wchar_t programs[MAX_PATH]{};
