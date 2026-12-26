@@ -368,17 +368,23 @@ void applyCinematicBalance(Image& img, const ParamSet& p, const RenderContext&) 
         const float skin=(1.0f-smoothstepf(0.045f,0.12f,hueDist))*smoothstepf(0.08f,0.30f,hsv.g)*smoothstepf(0.02f,0.14f,l);
         const float protect=1.0f-skin*skinProtection;
         const float shadows=1.0f-smoothstepf(0.08f,0.8f,l), highlights=smoothstepf(0.15f,1.0f,l);
-        const float blue=0.10f+0.07f*tint, green=0.035f+0.045f*tint;
+        // Warm highlights and cool shadows while keeping overall brightness
+        // stable; the tint parameter steers the shadow hue from blue to green.
+        const float effect=strength*protect;
+        const float blue=0.72f-0.30f*tint, green=0.18f+0.32f*tint;
         Vec3 out=base;
-        out.r *= 1.0f+strength*protect*(0.12f*highlights-0.09f*shadows);
-        out.g *= 1.0f+strength*protect*(green*shadows+0.035f*highlights);
-        out.b *= 1.0f+strength*protect*(blue*shadows-0.08f*highlights);
+        out.r *= std::exp2(effect*(0.46f*highlights-0.52f*shadows));
+        out.g *= std::exp2(effect*(green*shadows+0.05f*highlights));
+        out.b *= std::exp2(effect*(blue*shadows-0.48f*highlights));
+        const float balancedLuma=out.luminance();
+        if (l > 1e-6f && balancedLuma > 1e-6f)
+            out=out*(l/balancedLuma);
         out.r *= std::exp2(warm*0.22f); out.b *= std::exp2(-warm*0.22f);
         out.r *= std::exp2(greenMagenta*0.08f); out.g *= std::exp2(-greenMagenta*0.16f);
         out.b *= std::exp2(greenMagenta*0.08f);
         if(std::fabs(punch)>1e-6f) {
             Vec3 adjusted=fx::contrastCurve(out,punch*0.75f,0.42f);
-            out=mix(out,adjusted,lerpf(1.0f,shadows,0.65f)*protect);
+            out=adjusted;
         }
         if(fade>0.0f) out=out+Vec3(fade*0.10f*shadows);
         out=fx::applySaturation(out,sat*std::exp2(-bleach))*exposure;

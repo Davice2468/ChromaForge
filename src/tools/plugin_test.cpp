@@ -366,6 +366,17 @@ int main() {
     Chain look; look.effects.push_back(registry().makeInstance("cf.cinematic_balance"));
     look.effects[0].params["punch"].f=0.8f; colorEngine.render(punchImage,look,colorCtx);
     check(punchImage.get(0,0).r<0.19f, "Punch works independently of look strength");
+    Image coolShadow(1,1,PixelFormat::F32); coolShadow.set(0,0,{0.15f,0.15f,0.15f,0.6f});
+    look.effects[0].params["punch"].f=0.0f; look.effects[0].params["strength"].f=1.0f;
+    colorEngine.render(coolShadow,look,colorCtx);
+    check(coolShadow.get(0,0).b > coolShadow.get(0,0).r + 0.05f &&
+          std::fabs(coolShadow.get(0,0).a-0.6f)<0.001f,
+          "Cinematic Balance visibly cools shadows and preserves alpha");
+    Image warmHighlight(1,1,PixelFormat::F32); warmHighlight.set(0,0,{0.8f,0.8f,0.8f,1.0f});
+    colorEngine.render(warmHighlight,look,colorCtx);
+    check(warmHighlight.get(0,0).r > warmHighlight.get(0,0).b + 0.10f,
+          "Cinematic Balance visibly warms highlights");
+    look.effects[0].params["strength"].f=0.0f;
     Image fadeImage(1,1,PixelFormat::F32); fadeImage.set(0,0,{0.03f,0.03f,0.03f,1});
     look.effects[0].params["punch"].f=0; look.effects[0].params["fade"].f=0.8f;
     colorEngine.render(fadeImage,look,colorCtx);

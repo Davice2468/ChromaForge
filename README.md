@@ -1,4 +1,4 @@
-# ChromaForge 1.1.1 for After Effects
+# Sora Plugins — ChromaForge 1.2 for After Effects
 
 A free Adobe After Effects plugin for building color grades and optical looks. ChromaForge offers a single editor for combining effects, adjusting their parameters, and previewing your look. It is an independent, free alternative to Magic Bullet Looks.
 
@@ -8,12 +8,11 @@ A free Adobe After Effects plugin for building color grades and optical looks. C
 
 ## Installation
 
-1. Close After Effects.
-2. Copy `ChromaForge.aex` and the `ChromaForge` folder from the ZIP into:
+1. Close After Effects and extract the complete ZIP.
+2. Run **SoraPlugins.exe** and accept the installation. Windows asks for administrator permission to copy the plug-in into Adobe's Common Plug-ins folder.
+3. Start After Effects and apply **ChromaForge** to a layer or adjustment layer. Open its editor from Effect Controls.
 
-   `C:\Program Files\Adobe\Common\Plug-ins\7.0\MediaCore\`
-
-3. Restart After Effects and apply **ChromaForge** to a layer or adjustment layer. Open its editor from Effect Controls.
+Sora Plugins is the suite companion. It starts with Windows and checks for ChromaForge updates when After Effects starts. If an update is available, a dialog lets you install it or wait; the reminder returns on the next After Effects launch. Updates are installed after all After Effects instances close. A manual check is available from the Sora Plugins Start menu shortcut. Existing LUT presets are preserved.
 
 The plugin has been tested with After Effects 2023 on Windows. Other versions may work, but compatibility is not guaranteed. The preset folder is next to the plugin, not in the After Effects animation preset folder.
 
@@ -42,6 +41,7 @@ Windows x64, Git Bash, Python 3, LLVM-MinGW and the Adobe After Effects SDK are 
 
 ```bash
 bash tools/build_aex.sh
+bash tools/build_sora.sh
 bash tools/build_plugin_test.sh
 ./build/cf_plugin_test.exe
 ```
@@ -55,3 +55,5 @@ External LUT files are referenced by path rather than embedded in projects. If y
 ## Development
 
 ChromaForge was built with support from OpenAI Codex.
+
+The update companion retrieves the latest release metadata from GitHub over HTTPS and verifies the downloaded AEX against GitHub's SHA-256 asset digest. Releases must include an asset named `ChromaForge.aex` for update checks. The installer does not close After Effects or replace existing custom LUT presets.
